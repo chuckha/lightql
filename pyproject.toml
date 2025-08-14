@@ -1,5 +1,5 @@
 [project]
-name = "liteql"
+name = "lightql"
 version = "0.1.0"
 description = "pugsql inspired migrations and queries"
 authors = [
@@ -9,8 +9,11 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
 ]
-
+packages = [ { include = "lightql" } ]
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
+
+[project.scripts]
+lightql = "lightql.cli:main"
