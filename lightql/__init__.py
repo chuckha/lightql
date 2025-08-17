@@ -13,7 +13,8 @@ Usage (CLI):
 """
 from .db import connect
 from .queries import load_queries
-from .migrations import apply_migrations, migrations_status, create_migration
+from .migrations import apply_migrations, migrations_status
+
 
 __all__ = [
     "connect",

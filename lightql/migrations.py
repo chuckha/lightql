@@ -3,6 +3,7 @@ import os
 import re
 from datetime import datetime
 from typing import List, Tuple
+from . import connect
 
 MIG_DIR_DEFAULT = os.path.join("sql", "migrations")
 FILE_RE = re.compile(r"^(\d{4})_(.+)\.sql$")
@@ -38,20 +39,24 @@ def _applied_versions(conn) -> List[int]:
     return [r[0] for r in cur.fetchall()]
 
 
-def migrations_status(conn, sql_dir: str = "sql") -> List[Tuple[int, str, str]]:
+def migrations_status(dsn: str, sql_dir: str = "sql") -> List[Tuple[int, str, str]]:
     """Return a list of (version, name, status) for all known migrations.
     status in {"applied", "pending"}
     """
+    conn = connect(dsn)
     _ensure_table(conn)
+
     mig_dir = os.path.join(sql_dir, "migrations")
     files = _list_files(mig_dir)
     applied = set(_applied_versions(conn))
     status = [(ver, name, "applied" if ver in applied else "pending") for ver, name, _ in files]
     return status
 
-
-def apply_migrations(conn, sql_dir: str = "sql", limit: int | None = None) -> List[Tuple[int, str]]:
+def apply_migrations(dsn: str, sql_dir: str = "sql", limit: int | None = None) -> List[Tuple[int, str]]:
     """Apply all pending migrations in order. Returns list of (version, name) applied."""
+    conn = connect(dsn)
+    _ensure_table(conn)
+
     _ensure_table(conn)
     mig_dir = os.path.join(sql_dir, "migrations")
     files = _list_files(mig_dir)
@@ -96,4 +101,3 @@ def _slugify(s: str) -> str:
     s = re.sub(r"[^a-z0-9]+", "_", s)
     s = re.sub(r"_+", "_", s)
     return s.strip("_") or "migration"
-

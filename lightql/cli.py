@@ -29,15 +29,13 @@ def main(argv=None):
 
     if args.command == "migrations":
         if args.action == "status":
-            conn = connect(args.dsn)
-            rows = migrations_status(conn, sql_dir=args.sql_dir)
+            rows = migrations_status(args.dsn, sql_dir=args.sql_dir)
             for ver, name, st in rows:
                 print(f"{ver:04d}  {name:30}  {st}")
             return 0
 
         if args.action == "apply":
-            conn = connect(args.dsn)
-            applied = apply_migrations(conn, sql_dir=args.sql_dir, limit=args.limit)
+            applied = apply_migrations(args.dsn, sql_dir=args.sql_dir, limit=args.limit)
             if not applied:
                 print("No pending migrations.")
             else:
